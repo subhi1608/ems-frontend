@@ -60,8 +60,13 @@ export function LeaveRequestForm({ open, onClose }: Props) {
   const onSubmit = async (data: FormData) => {
     let attachmentUrl: string | undefined;
     if (selectedFile) {
-      const { url } = await uploadCert(selectedFile);
-      attachmentUrl = url;
+      try {
+        const { url } = await uploadCert(selectedFile);
+        attachmentUrl = url;
+      } catch {
+        setFileError('Failed to upload certificate. Please try again.');
+        return;
+      }
     }
     applyLeave({ ...data, attachmentUrl }, {
       onSuccess: () => { reset(); setSelectedFile(null); onClose(); },
