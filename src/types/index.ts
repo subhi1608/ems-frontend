@@ -75,6 +75,14 @@ export interface LeaveBalance {
   earnedTotal: number; earnedUsed: number; earnedRemaining: number;
 }
 
+export interface LeaveUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  managerId: string | null;
+}
+
 export interface ApplyLeaveInput {
   type: LeaveType;
   startDate: string;
