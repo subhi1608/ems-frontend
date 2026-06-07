@@ -35,11 +35,12 @@ export function ManageUserModal({ open, employee, onClose }: Props) {
           <Stack spacing={3} sx={{ mt: 1 }}>
             {(roleError || managerError) && (
               <Alert severity="error">
-                {(roleError as Error | null)?.message ?? (managerError as Error | null)?.message}
+                {(roleError as Error | null)?.message ?? (managerError as Error | null)?.message ?? 'An error occurred'}
               </Alert>
             )}
             <TextField
               select
+              fullWidth
               label="Role"
               value={leaveUser.role}
               disabled={rolePending}
@@ -51,6 +52,7 @@ export function ManageUserModal({ open, employee, onClose }: Props) {
             </TextField>
             <TextField
               select
+              fullWidth
               label="Manager"
               value={leaveUser.managerId ?? ''}
               disabled={managerPending}
