@@ -20,7 +20,7 @@ export function AttachCertificateModal({ open, leaveId, onClose }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const { mutateAsync: uploadCert, isPending: uploadPending, error: uploadError } = useUploadCertificate();
+  const { mutateAsync: uploadCert, isPending: uploadPending } = useUploadCertificate();
   const { mutate: attach, isPending: attachPending, error: attachError } = useAttachCertificate();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,8 +58,6 @@ export function AttachCertificateModal({ open, leaveId, onClose }: Props) {
   const handleClose = () => { setSelectedFile(null); setFileError(null); onClose(); };
   const isPending = uploadPending || attachPending;
   const serverError = (attachError as Error | null)?.message;
-
-  void uploadError; // intentionally not shown via serverError
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="xs">

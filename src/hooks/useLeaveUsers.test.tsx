@@ -31,7 +31,7 @@ const mockUsers: LeaveUser[] = [
   { id: 'u2', name: 'Bob', email: 'bob@test.com', role: 'MANAGER', managerId: null },
 ];
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); });
 
 describe('useLeaveUsers', () => {
   it('returns leave users from the service', async () => {

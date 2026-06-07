@@ -12,7 +12,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
   return createElement(QueryClientProvider, { client: qc }, children);
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); });
 
 describe('useUploadCertificate', () => {
   it('calls uploadCertificate with the file and returns the url', async () => {
