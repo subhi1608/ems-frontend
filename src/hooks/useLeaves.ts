@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getMyLeaves, getTeamLeaves, getAllLeaves,
-  getMyBalance, applyLeave, approveLeave, rejectLeave, cancelLeave,
+  getMyBalance, applyLeave, approveLeave, rejectLeave, cancelLeave, attachCertificate,
 } from '../services/leaves';
 import { ApplyLeaveInput } from '../types';
 
@@ -56,5 +56,13 @@ export function useCancelLeave() {
       qc.invalidateQueries({ queryKey: ['leaves', 'mine'] });
       qc.invalidateQueries({ queryKey: ['leaves', 'balance'] });
     },
+  });
+}
+
+export function useAttachCertificate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, url }: { id: string; url: string }) => attachCertificate(id, url),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['leaves', 'mine'] }),
   });
 }

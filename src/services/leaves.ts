@@ -24,3 +24,6 @@ export const cancelLeave = (id: string) =>
 
 export const getMyBalance = () =>
   leaveClient.get<LeaveBalance>('/leaves/balance').then(r => r.data);
+
+export const attachCertificate = (id: string, attachmentUrl: string) =>
+  leaveClient.patch<LeaveRequest>(`/leaves/${id}/certificate`, { attachmentUrl }).then(r => r.data);
