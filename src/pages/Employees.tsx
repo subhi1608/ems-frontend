@@ -4,20 +4,24 @@ import { PageLayout } from '../components/PageLayout';
 import { EmployeeTable } from '../features/employees/EmployeeTable';
 import { EmployeeModal } from '../features/employees/EmployeeModal';
 import { ConfirmDeactivateModal } from '../features/employees/ConfirmDeactivateModal';
+import { ManageUserModal } from '../features/leaves/ManageUserModal';
 import {
   useEmployees, useCreateEmployee, useUpdateEmployee,
   useDeactivateEmployee, useDepartments,
 } from '../hooks/useEmployees';
+import { useAuthStore } from '../store/authStore';
 import { Employee, CreateEmployeeInput, EmployeeFilters } from '../types';
 import { COUNTRIES, DEFAULT_PAGE_SIZE } from '../lib/constants';
 
 type Snack = { open: boolean; message: string; severity: 'success' | 'error' };
 
 export default function Employees() {
+  const { user } = useAuthStore();
   const [filters, setFilters] = useState<EmployeeFilters>({ page: 1, limit: DEFAULT_PAGE_SIZE, is_active: true });
   const [searchInput, setSearchInput] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [pendingDeactivate, setPendingDeactivate] = useState<{ id: string; name: string } | null>(null);
+  const [manageEmployee, setManageEmployee] = useState<Employee | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -101,6 +105,7 @@ export default function Employees() {
           const emp = data?.employees.find(e => e.id === id);
           setPendingDeactivate({ id, name: emp?.full_name ?? 'this employee' });
         }}
+        onManage={user?.role === 'ADMIN' ? emp => setManageEmployee(emp) : undefined}
       />
       <ConfirmDeactivateModal
         open={pendingDeactivate !== null}
@@ -116,6 +121,11 @@ export default function Employees() {
         departments={departments}
         onClose={() => { setModalOpen(false); setEditEmployee(undefined); }}
         onSubmit={handleSubmit}
+      />
+      <ManageUserModal
+        open={manageEmployee !== null}
+        employee={manageEmployee}
+        onClose={() => setManageEmployee(null)}
       />
       <Snackbar
         open={snack.open}

@@ -1,4 +1,5 @@
 import { Box, Button, Chip, CircularProgress, Typography } from '@mui/material';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { Employee } from '../../types';
 import { formatCurrency } from '../../lib/formatCurrency';
@@ -8,6 +9,7 @@ interface Props {
   onPageChange: (page: number, pageSize: number) => void;
   onEdit: (emp: Employee) => void;
   onDeactivate: (id: string) => void;
+  onManage?: (emp: Employee) => void;
 }
 
 function NoRowsOverlay() {
@@ -20,7 +22,7 @@ function NoRowsOverlay() {
 }
 
 export function EmployeeTable({
-  employees, total, page, pageSize, loading, onPageChange, onEdit, onDeactivate,
+  employees, total, page, pageSize, loading, onPageChange, onEdit, onDeactivate, onManage,
 }: Props) {
   if (loading) return <Box display="flex" justifyContent="center" p={4}><CircularProgress /></Box>;
 
@@ -43,13 +45,19 @@ export function EmployeeTable({
       ),
     },
     {
-      field: 'actions', headerName: 'Actions', width: 200, sortable: false, disableColumnMenu: true,
+      field: 'actions', headerName: 'Actions', width: onManage ? 260 : 200, sortable: false, disableColumnMenu: true,
       renderCell: ({ row }) => (
         <Box display="flex" gap={1}>
           <Button size="small" variant="outlined" aria-label="Edit" onClick={() => onEdit(row)}>Edit</Button>
           {row.is_active && (
             <Button size="small" variant="outlined" color="error" aria-label="Deactivate" onClick={() => onDeactivate(row.id)}>
               Deactivate
+            </Button>
+          )}
+          {onManage && (
+            <Button size="small" variant="outlined" color="secondary" aria-label="Manage" startIcon={<ManageAccountsIcon />}
+              onClick={() => onManage(row)}>
+              Manage
             </Button>
           )}
         </Box>
