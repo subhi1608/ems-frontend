@@ -1,9 +1,10 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
 import React from 'react';
 import { useLeaveUsers, usePatchUserRole, usePatchUserManager } from './useLeaveUsers';
 import * as leaveUsersService from '../services/leaveUsers';
+import { leaveUserKeys } from '../services/leaveUsers';
 import type { LeaveUser } from '../types';
 
 vi.mock('../services/leaveUsers', async (importOriginal) => {
@@ -64,11 +65,11 @@ describe('usePatchUserRole', () => {
     const spy = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => usePatchUserRole(), { wrapper });
 
-    result.current.mutate({ id: 'u1', role: 'MANAGER' });
+    act(() => { result.current.mutate({ id: 'u1', role: 'MANAGER' }); });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(leaveUsersService.patchUserRole).toHaveBeenCalledWith('u1', 'MANAGER');
-    expect(spy).toHaveBeenCalledWith({ queryKey: ['leaveUsers'] });
+    expect(spy).toHaveBeenCalledWith({ queryKey: leaveUserKeys.all });
   });
 
   it('enters error state when patchUserRole rejects', async () => {
@@ -76,7 +77,7 @@ describe('usePatchUserRole', () => {
     const { wrapper } = createWrapper();
     const { result } = renderHook(() => usePatchUserRole(), { wrapper });
 
-    result.current.mutate({ id: 'u1', role: 'MANAGER' });
+    act(() => { result.current.mutate({ id: 'u1', role: 'MANAGER' }); });
     await waitFor(() => expect(result.current.isError).toBe(true));
   });
 });
@@ -88,11 +89,11 @@ describe('usePatchUserManager', () => {
     const spy = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => usePatchUserManager(), { wrapper });
 
-    result.current.mutate({ id: 'u1', managerId: 'u2' });
+    act(() => { result.current.mutate({ id: 'u1', managerId: 'u2' }); });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(leaveUsersService.patchUserManager).toHaveBeenCalledWith('u1', 'u2');
-    expect(spy).toHaveBeenCalledWith({ queryKey: ['leaveUsers'] });
+    expect(spy).toHaveBeenCalledWith({ queryKey: leaveUserKeys.all });
   });
 
   it('enters error state when patchUserManager rejects', async () => {
@@ -100,7 +101,7 @@ describe('usePatchUserManager', () => {
     const { wrapper } = createWrapper();
     const { result } = renderHook(() => usePatchUserManager(), { wrapper });
 
-    result.current.mutate({ id: 'u1', managerId: 'u2' });
+    act(() => { result.current.mutate({ id: 'u1', managerId: 'u2' }); });
     await waitFor(() => expect(result.current.isError).toBe(true));
   });
 });

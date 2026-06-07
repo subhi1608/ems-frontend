@@ -9,3 +9,7 @@ export const patchUserRole = (id: string, role: UserRole) =>
 
 export const patchUserManager = (id: string, managerId: string | null) =>
   leaveClient.patch<LeaveUser>(`/users/${id}/manager`, { managerId }).then(r => r.data);
+
+export const leaveUserKeys = {
+  all: ['leaveUsers'] as const,
+};
