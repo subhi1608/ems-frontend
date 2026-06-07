@@ -8,6 +8,14 @@ vi.mock('../components/PageLayout', () => ({
   PageLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
+vi.mock('../features/leaves/ManageUserModal', () => ({
+  ManageUserModal: () => null,
+}));
+
+vi.mock('../store/authStore', () => ({
+  useAuthStore: () => ({ user: null }),
+}));
+
 const activeEmployee: Employee = {
   id: '1', first_name: 'Jane', last_name: 'Doe', full_name: 'Jane Doe',
   email: 'jane@co.com', job_title: 'Engineer', department_id: 1,
