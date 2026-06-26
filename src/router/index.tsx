@@ -8,6 +8,7 @@ const Login = lazy(() => import('../pages/Login'));
 const Employees = lazy(() => import('../pages/Employees'));
 const Insights = lazy(() => import('../pages/Insights'));
 const Leaves = lazy(() => import('../pages/Leaves'));
+const ChangePassword = lazy(() => import('../pages/ChangePassword'));
 
 const Spinner = () => (
   <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
@@ -16,10 +17,17 @@ const Spinner = () => (
 );
 
 const rootRoute = createRootRoute();
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute, path: '/login',
   component: () => <Suspense fallback={<Spinner />}><Login /></Suspense>,
 });
+
+const changePasswordRoute = createRoute({
+  getParentRoute: () => rootRoute, path: '/change-password',
+  component: () => <Suspense fallback={<Spinner />}><ChangePassword /></Suspense>,
+});
+
 const authenticatedRoute = createRoute({
   getParentRoute: () => rootRoute, id: '_authenticated',
   beforeLoad: async () => {
@@ -31,20 +39,28 @@ const authenticatedRoute = createRoute({
         throw redirect({ to: '/login' });
       }
     }
+    const user = useAuthStore.getState().user;
+    if (user?.must_change_password) {
+      throw redirect({ to: '/change-password' });
+    }
   },
 });
+
 const employeesRoute = createRoute({
   getParentRoute: () => authenticatedRoute, path: '/employees',
   component: () => <Suspense fallback={<Spinner />}><Employees /></Suspense>,
 });
+
 const insightsRoute = createRoute({
   getParentRoute: () => authenticatedRoute, path: '/insights',
   component: () => <Suspense fallback={<Spinner />}><Insights /></Suspense>,
 });
+
 const leavesRoute = createRoute({
   getParentRoute: () => authenticatedRoute, path: '/leaves',
   component: () => <Suspense fallback={<Spinner />}><Leaves /></Suspense>,
 });
+
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute, path: '/',
   beforeLoad: () => { throw redirect({ to: '/employees' }); },
@@ -52,7 +68,7 @@ const indexRoute = createRoute({
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
-    indexRoute, loginRoute,
+    indexRoute, loginRoute, changePasswordRoute,
     authenticatedRoute.addChildren([employeesRoute, insightsRoute, leavesRoute]),
   ]),
 });

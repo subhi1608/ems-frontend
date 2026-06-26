@@ -10,6 +10,7 @@ export interface User {
   role: UserRole;
   department?: string;
   managerId?: string;
+  must_change_password?: boolean;
 }
 
 export interface Employee {

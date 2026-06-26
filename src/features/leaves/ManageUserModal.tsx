@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function ManageUserModal({ open, employee, onClose }: Props) {
-  const { data: users = [], isLoading, error } = useLeaveUsers();
+  const { data: users = [], isLoading, error } = useLeaveUsers(open);
   const { mutate: patchRole, isPending: rolePending, error: roleError } = usePatchUserRole();
   const { mutate: patchManager, isPending: managerPending, error: managerError } = usePatchUserManager();
 

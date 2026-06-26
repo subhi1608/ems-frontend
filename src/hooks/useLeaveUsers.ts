@@ -2,8 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchLeaveUsers, patchUserRole, patchUserManager, leaveUserKeys } from '../services/leaveUsers';
 import { UserRole } from '../types';
 
-export function useLeaveUsers() {
-  return useQuery({ queryKey: leaveUserKeys.all, queryFn: fetchLeaveUsers });
+export function useLeaveUsers(enabled = true) {
+  return useQuery({ queryKey: leaveUserKeys.all, queryFn: fetchLeaveUsers, enabled });
 }
 
 export function usePatchUserRole() {
