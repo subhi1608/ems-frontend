@@ -7,7 +7,7 @@ import AttachFileIcon from '@mui/icons-material/AttachFile';
 import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useApplyLeave } from '../../hooks/useLeaves';
+import { useApplyLeave, useMyBalance } from '../../hooks/useLeaves';
 import { useUploadCertificate } from '../../hooks/useUpload';
 import { LeaveType } from '../../types';
 
@@ -32,6 +32,7 @@ interface Props { open: boolean; onClose: () => void }
 export function LeaveRequestForm({ open, onClose }: Props) {
   const { mutate: applyLeave, isPending: applyPending, error: applyError } = useApplyLeave();
   const { mutateAsync: uploadCert, isPending: uploadPending } = useUploadCertificate();
+  const { data: balance } = useMyBalance();
   const { control, handleSubmit, reset, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { type: 'CASUAL', startDate: '', endDate: '', reason: '' },
@@ -81,6 +82,16 @@ export function LeaveRequestForm({ open, onClose }: Props) {
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
+            {balance && (
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                {([['CASUAL', balance.casualRemaining, balance.casualTotal], ['SICK', balance.sickRemaining, balance.sickTotal], ['EARNED', balance.earnedRemaining, balance.earnedTotal]] as [string, number, number][]).map(([type, remaining, total]) => (
+                  <Box key={type} sx={{ px: 1.5, py: 0.5, borderRadius: 1, bgcolor: 'action.hover', textAlign: 'center', minWidth: 70 }}>
+                    <Typography variant="caption" color="text.secondary" display="block">{type}</Typography>
+                    <Typography variant="body2" fontWeight={700}>{remaining}<Typography component="span" variant="caption" color="text.secondary">/{total}</Typography></Typography>
+                  </Box>
+                ))}
+              </Box>
+            )}
             {applyError && <Alert severity="error">{(applyError as Error).message}</Alert>}
             <Controller name="type" control={control} render={({ field }) => (
               <TextField {...field} select label="Leave Type" error={!!errors.type} helperText={errors.type?.message}>
